@@ -78,6 +78,15 @@ public class PluginManager(
         }
         _initialized = true;
 
+        _openFeature.AddHooks(new FeatureFlagRequestAttributeHook(logger: logger));
+        if (logger.IsEnabled(LogLevel.Information))
+        {
+            logger.LogInformation(
+                "Flag values are recorded as request attributes (OneAgent SDK state: {State})",
+                FeatureFlagRequestAttributeHook.SdkState
+            );
+        }
+
         // No provider (invalid Feature Management configuration, already logged): flags keep their code defaults.
         if (provider is null)
         {

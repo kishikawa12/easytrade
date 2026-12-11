@@ -72,6 +72,13 @@ such as not enough money, have just `statusCode` and `message`. Because a reject
 has no `entryPrice`, `orderValue` is how a business event can tell how much a rejection
 cost.
 
+The broker records the flag's value on each request as the request attribute
+`feature_flag.quick_buy_order_limit`, so requests can be split by the limit they were
+served. It's the same temporary stand-in for a OneAgent OpenFeature sensor that
+[Trading Signals](trading-signals.md#splitting-requests-by-variant) uses, and needs the
+same request attribute set up in Dynatrace. When Feature Management serves no value (the
+flag is disabled or missing), the recorded value is `Infinity`.
+
 ## Flow
 
 ```mermaid

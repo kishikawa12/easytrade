@@ -177,6 +177,25 @@ Alert when the value is above `1000000` (microseconds, so 1 second) in 3 of 5 sa
 With these settings, a problem opened about 5 minutes after `v1` was turned on and closed
 about 6 minutes after the rollback to `off`.
 
+### Splitting requests by variant
+
+OneAgent has no OpenFeature sensor for .NET yet, so a span doesn't say which variant the
+request got. Until it does, the broker records the value of every string and number flag
+it evaluates as the custom request attribute `feature_flag.<flag key>`, through the
+OneAgent SDK. Boolean flags, the problem patterns, are not recorded. Without OneAgent the
+call does nothing.
+
+Dynatrace keeps the value only once a request attribute with that exact name and the data
+source **OneAgent SDK** exists (**Settings > Server-side service monitoring > Request
+attributes**). Spans then carry it as `request_attribute.feature_flag.trading_signals`:
+
+```
+fetch spans
+| filter endpoint.name == "/v1/instrument/signals"
+| summarize requests = count(), p50 = percentile(duration, 50),
+    by: { request_attribute.feature_flag.trading_signals }
+```
+
 ## Live reload
 
 `broker-service` relays Feature Management changes to the browser as server-sent events at
