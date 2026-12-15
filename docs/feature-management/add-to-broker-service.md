@@ -6,9 +6,13 @@
 broker-service ships without a feature flag provider. Every flag in it is already
 evaluated through [OpenFeature](https://openfeature.dev/), and every evaluation names a
 default. Without a provider, each flag returns that default: the problem patterns stay
-off, Trading Signals stays `off`, and Order Limit has no limit.
+off, Trading Signals stays `off`, and Order Limit has no limit. After adding the provider,
+the problem patterns can be managed in Feature Management. The Trading Signals feature
+stays off until you do the optional one-line change below.
 
-Adding Dynatrace Feature Management takes three lines in two files. No call sites change.
+Connecting Dynatrace Feature Management takes three lines in two files. Existing flag
+evaluation paths stay in place; the optional Trading Signals step below opts that feature
+into remote flag values while keeping its default `off`.
 
 ## 1. Add the provider package
 
@@ -37,6 +41,38 @@ if (config["DT_FM_SDK_KEY"] is { Length: > 0 } sdkKey) return new DynatraceProvi
 With an SDK key, broker-service gets its flags from Feature Management and picks up
 changes without a restart. Without one, it keeps the code defaults, exactly as before.
 
+## Bonus: release Trading Signals with one line
+
+The starter deliberately defaults Trading Signals to `off`, so the app behaves safely
+before the demo. In
+`src/Entities/Signals/Service/TradingSignalService.cs`, find:
+
+```csharp
+var version = Off;
+```
+
+Replace that variable assignment with this OpenFeature evaluation:
+
+```csharp
+var version = await pluginManager.GetStringValue(
+    Constants.TradingSignals,
+    Off,
+    accountId.Value.ToString()
+);
+```
+
+That's one statement change: keep the same variable, but read its value from the
+`trading_signals` flag. `Off` remains the fallback if the flag is missing. The account ID
+is the targeting key, so you can release `v1` or `v2` to one test account before rolling
+it out more broadly. No other code changes; the existing switch below the variable
+already handles `off`, `v1`, and `v2`. Build and run the signal tests with
+`dotnet test test --filter FullyQualifiedName~TradingSignalTests` from
+`src/broker-service/`.
+
+The version-selection tests call `GetSignalsForVersion` directly. They pass both before
+and after this optional change, exercising the same `off`/`v1`/`v2` dispatch the service
+uses without requiring a live Feature Management connection.
+
 ## 3. Run it
 
 1. In the Feature Management app, create the flags from
@@ -51,17 +87,19 @@ changes without a restart. Without one, it keeps the code defaults, exactly as b
 
    On Kubernetes, build and push a broker-service image with the change, then pass the
    key as described in [Give the key to EasyTrade](index.md#3-give-the-key-to-easytrade).
-3. Change a flag in the Feature Management app. broker-service picks it up within about
-   10 seconds. For example, set `trading_signals` to `v2` and the Buy/Hold/Sell badges
-   appear on the Instruments page without a reload.
+3. Change an enabled problem-pattern flag in the Feature Management app. broker-service
+   picks it up within about 10 seconds. After the optional Trading Signals change below,
+   set `trading_signals` to `v2` to show the Buy/Hold/Sell badges on the Instruments
+   page without a reload.
 
 If your environment needs a custom configuration origin, pass it as an option:
 `new DynatraceProvider(sdkKey, new() { ConfigOrigin = config["DT_FM_CONFIG_ORIGIN"] })`.
 
 ## Where the flags are used
 
-Everything below works unchanged before and after the three lines. Only the provider
-behind it changes.
+The evaluation paths below already exist in the starter. The three setup lines connect
+them to Dynatrace; the optional Trading Signals line opts that feature into live flag
+evaluation.
 
 **Startup.** `src/Helpers/BrokerServiceDependencyExtension.cs` (`AddProblemPatternsDependency`)
 passes the provider from `FeatureManagementProvider.FromConfiguration` to `PluginManager`.

@@ -19,7 +19,9 @@ namespace EasyTrade.BrokerService.Entities.Signals.Service;
 /// shared cache and can be up to a minute older, so the newest minute can differ.
 /// </summary>
 public class TradingSignalService(
+#pragma warning disable CS9113 // Unread until GetSignals reads the trading_signals flag.
     IPluginManager pluginManager,
+#pragma warning restore CS9113
     IInstrumentRepository instrumentRepository,
     IPriceServiceConnector priceServiceConnector,
     TradingSignalSettings settings,
@@ -39,17 +41,24 @@ public class TradingSignalService(
         if (!accountId.HasValue)
             return [];
 
-        var version = await pluginManager.GetStringValue(
-            Constants.TradingSignals,
-            Off,
-            accountId.Value.ToString()
-        );
+        // Trading Signals ships turned off. To release it through the trading_signals flag,
+        // replace the next line; see docs/feature-management/add-to-broker-service.md.
+        var version = Off;
         logger.LogInformation(
             "Get trading signals ({version}) for account ID [{accountId}]",
             version,
             accountId
         );
 
+        return await GetSignalsForVersion(version);
+    }
+
+    /// <summary>
+    /// Signals for one release of the feature (<see cref="Off"/>, <see cref="V1"/> or
+    /// <see cref="V2"/>); any other value means off.
+    /// </summary>
+    public async Task<IEnumerable<TradingSignalDTO>> GetSignalsForVersion(string version)
+    {
         switch (version)
         {
             case V1:
