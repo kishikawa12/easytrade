@@ -6,31 +6,24 @@ import {
     parseChangedFlags,
 } from "../api/featureFlags"
 
-/**
- * What a change means for the flag a component listens to: `"flag"` when it changed for
- * sure, `"unknown"` when some flag changed but it isn't known which (the provider didn't
- * say, the event was unreadable, or the stream was down for a while).
- */
-export type FlagChange = "flag" | "unknown"
+/** The changed flag keys, or `undefined` when the keys are unknown. */
+export type FlagChange = readonly string[] | undefined
 
 // Delays before opening a new stream after the browser gave up on one, doubling per attempt.
 export const RECONNECT_MIN_MS = 1_000
 export const RECONNECT_MAX_MS = 30_000
 
 /**
- * Calls `onChange` when Feature Management reports a change to `flagKey`, while the
- * calling component is mounted. Uses the broker's server-sent event stream.
+ * Calls `onChange` when Feature Management reports changes, while the calling component
+ * is mounted. Uses the broker's server-sent event stream.
  *
  * The browser reconnects a dropped stream on its own, and the broker reports anything
  * that changed in between. After an error answer, such as a 502 while the broker
  * restarts, the browser gives up for good; then this opens a new stream with backoff and
- * reports an `"unknown"` change once it's open. Without Feature Management the broker
+ * reports an unknown change once it's open. Without Feature Management the broker
  * says so and the stream is closed for good.
  */
-export function useFlagChanges(
-    flagKey: string,
-    onChange: (change: FlagChange) => void
-) {
+export function useFlagChanges(onChange: (change: FlagChange) => void) {
     const latestOnChange = useRef(onChange)
     useEffect(() => {
         latestOnChange.current = onChange
@@ -57,18 +50,14 @@ export function useFlagChanges(
                 console.error("[flagChanges] unreadable event", error)
                 flags = []
             }
-            if (flags.includes(flagKey)) {
-                latestOnChange.current("flag")
-            } else if (flags.length === 0) {
-                latestOnChange.current("unknown")
-            }
+            latestOnChange.current(flags.length > 0 ? flags : undefined)
         }
         const handleOpen = () => {
             reconnectDelay = RECONNECT_MIN_MS
             if (replacing) {
                 replacing = false
                 // Whatever changed while no stream was open went unreported.
-                latestOnChange.current("unknown")
+                latestOnChange.current(undefined)
             }
         }
         const handleError = () => {
@@ -98,5 +87,5 @@ export function useFlagChanges(
             clearTimeout(reconnectTimer)
             source.close()
         }
-    }, [flagKey])
+    }, [])
 }

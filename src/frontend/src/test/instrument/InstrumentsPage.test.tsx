@@ -1,15 +1,20 @@
 import "@testing-library/jest-dom/vitest"
-import { act, render, screen, waitFor } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { MemoryRouter } from "react-router"
 import { FormatterWrapper, UserContextWrapper } from "../providers"
 import InstrumentsPage from "../../pages/protected/Instruments"
+import { getInstrumentSearchSettings } from "../../api/featureFlags"
 import { Instrument } from "../../api/instrument"
 import { getTradingSignals, TradingSignal } from "../../api/signal"
 import { instrumentKeys, userKeys } from "../../utils/queryKeys"
 import { FakeEventSource } from "../fakeEventSource"
 
 vi.mock("../../api/signal", () => ({ getTradingSignals: vi.fn() }))
+vi.mock(import("../../api/featureFlags"), async (importOriginal) => ({
+    ...(await importOriginal()),
+    getInstrumentSearchSettings: vi.fn(),
+}))
 
 const TEST_USER_ID = "1"
 
@@ -30,6 +35,16 @@ const instrument: Instrument = {
     },
 }
 
+const secondInstrument: Instrument = {
+    ...instrument,
+    id: "b",
+    code: "BBB",
+    name: "Blue Sky",
+    description: "Blue Sky Incorporated",
+}
+
+const searchEnabled = { enabled: true, minChars: 1, delayMs: 0 }
+
 function renderPage() {
     const client = new QueryClient()
     client.setQueryData(userKeys.byId(TEST_USER_ID), {
@@ -40,7 +55,10 @@ function renderPage() {
         packageType: "1",
         address: "test address 123",
     })
-    client.setQueryData(instrumentKeys.byUser(TEST_USER_ID), [instrument])
+    client.setQueryData(instrumentKeys.byUser(TEST_USER_ID), [
+        instrument,
+        secondInstrument,
+    ])
     return render(
         <QueryClientProvider client={client}>
             <UserContextWrapper>
@@ -55,8 +73,17 @@ function renderPage() {
 }
 
 describe("InstrumentsPage", () => {
+    beforeEach(() => {
+        vi.mocked(getInstrumentSearchSettings).mockResolvedValue({
+            enabled: false,
+            minChars: 1,
+            delayMs: 300,
+        })
+    })
+
     afterEach(() => {
         vi.mocked(getTradingSignals).mockReset()
+        vi.mocked(getInstrumentSearchSettings).mockReset()
     })
 
     test("waits for the trading signals before showing the instruments", () => {
@@ -166,6 +193,86 @@ describe("InstrumentsPage", () => {
             act(() => flagsChanged(["high_cpu_usage"]))
 
             expect(getTradingSignals).toHaveBeenCalledTimes(1)
+        })
+
+        test("enables and disables search live without opening another stream", async () => {
+            vi.mocked(getTradingSignals).mockResolvedValue([])
+            renderPage()
+            await screen.findByText("Instruments")
+            expect(screen.queryByRole("searchbox")).not.toBeInTheDocument()
+
+            vi.mocked(getInstrumentSearchSettings).mockResolvedValue(
+                searchEnabled
+            )
+            act(() => flagsChanged(["instrument_search_enabled"]))
+            const search = await screen.findByRole("searchbox", {
+                name: "Search instruments",
+            })
+            expect(FakeEventSource.instances).toHaveLength(1)
+
+            fireEvent.change(search, { target: { value: " lUe " } })
+            expect(screen.getByText("BBB")).toBeInTheDocument()
+            expect(screen.queryByText("AAA")).not.toBeInTheDocument()
+
+            fireEvent.change(search, { target: { value: "aa" } })
+            expect(screen.getByText("AAA")).toBeInTheDocument()
+            expect(screen.queryByText("BBB")).not.toBeInTheDocument()
+
+            vi.mocked(getInstrumentSearchSettings).mockResolvedValue({
+                ...searchEnabled,
+                enabled: false,
+            })
+            act(() => flagsChanged(["instrument_search_enabled"]))
+            await screen.findByText("BBB")
+            expect(screen.queryByRole("searchbox")).not.toBeInTheDocument()
+
+            vi.mocked(getInstrumentSearchSettings).mockResolvedValue(
+                searchEnabled
+            )
+            act(() => flagsChanged(["instrument_search_enabled"]))
+            expect(await screen.findByRole("searchbox")).toHaveValue("")
+        })
+
+        test("reapplies the retained input when the minimum changes live", async () => {
+            vi.mocked(getTradingSignals).mockResolvedValue([])
+            vi.mocked(getInstrumentSearchSettings).mockResolvedValue({
+                ...searchEnabled,
+                minChars: 3,
+            })
+            renderPage()
+            const search = await screen.findByRole("searchbox")
+            fireEvent.change(search, { target: { value: "bb" } })
+            expect(screen.getByText("AAA")).toBeInTheDocument()
+
+            vi.mocked(getInstrumentSearchSettings).mockResolvedValue(
+                searchEnabled
+            )
+            act(() => flagsChanged(["instrument_search_min_chars"]))
+
+            await waitFor(() =>
+                expect(screen.queryByText("AAA")).not.toBeInTheDocument()
+            )
+            expect(search).toHaveValue("bb")
+            expect(screen.getByText("BBB")).toBeInTheDocument()
+        })
+
+        test("hides search without blocking the grid if refreshing settings fails", async () => {
+            vi.spyOn(console, "error").mockImplementation(() => {})
+            vi.mocked(getTradingSignals).mockResolvedValue([])
+            vi.mocked(getInstrumentSearchSettings).mockResolvedValue(
+                searchEnabled
+            )
+            renderPage()
+            const search = await screen.findByRole("searchbox")
+            fireEvent.change(search, { target: { value: "bb" } })
+
+            vi.mocked(getInstrumentSearchSettings).mockRejectedValue(
+                new Error("settings unavailable")
+            )
+            act(() => flagsChanged([]))
+
+            await screen.findByText("AAA")
+            expect(screen.queryByRole("searchbox")).not.toBeInTheDocument()
         })
 
         test("closes the stream when leaving the page", async () => {

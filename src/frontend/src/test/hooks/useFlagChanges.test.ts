@@ -10,7 +10,7 @@ const FLAG = "trading_signals"
 
 function listen() {
     const onChange = vi.fn()
-    const hook = renderHook(() => useFlagChanges(FLAG, onChange))
+    const hook = renderHook(() => useFlagChanges(onChange))
     return { onChange, ...hook }
 }
 
@@ -31,37 +31,43 @@ describe("useFlagChanges", () => {
     })
 
     describe("reports", () => {
-        test("a change to the flag as 'flag'", () => {
+        test("the full list of changed flags", () => {
             const { onChange } = listen()
 
-            flagsChanged(FakeEventSource.latest(), [FLAG])
+            flagsChanged(FakeEventSource.latest(), [
+                FLAG,
+                "instrument_search_enabled",
+            ])
 
-            expect(onChange).toHaveBeenCalledWith("flag")
+            expect(onChange).toHaveBeenCalledWith([
+                FLAG,
+                "instrument_search_enabled",
+            ])
         })
 
-        test("a change to unknown flags as 'unknown'", () => {
+        test("a change to unknown flags as undefined", () => {
             const { onChange } = listen()
 
             flagsChanged(FakeEventSource.latest(), [])
 
-            expect(onChange).toHaveBeenCalledWith("unknown")
+            expect(onChange).toHaveBeenCalledWith(undefined)
         })
 
-        test("an unreadable event as 'unknown'", () => {
+        test("an unreadable event as undefined", () => {
             vi.spyOn(console, "error").mockImplementation(() => {})
             const { onChange } = listen()
 
             FakeEventSource.latest().emit("flags-changed", "not json")
 
-            expect(onChange).toHaveBeenCalledWith("unknown")
+            expect(onChange).toHaveBeenCalledWith(undefined)
         })
 
-        test("nothing for a change to other flags", () => {
+        test("a change to other known flags", () => {
             const { onChange } = listen()
 
             flagsChanged(FakeEventSource.latest(), ["high_cpu_usage"])
 
-            expect(onChange).not.toHaveBeenCalled()
+            expect(onChange).toHaveBeenCalledWith(["high_cpu_usage"])
         })
     })
 
@@ -82,7 +88,7 @@ describe("useFlagChanges", () => {
             vi.advanceTimersByTime(RECONNECT_MIN_MS)
             FakeEventSource.latest().open()
 
-            expect(onChange).toHaveBeenCalledWith("unknown")
+            expect(onChange).toHaveBeenCalledWith(undefined)
         })
 
         test("waits twice as long after a second failure in a row", () => {

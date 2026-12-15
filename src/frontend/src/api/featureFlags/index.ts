@@ -1,4 +1,16 @@
-import { services } from "../http"
+import { getJson, services } from "../http"
+
+export type InstrumentSearchSettings = {
+    enabled: boolean
+    minChars: number
+    delayMs: number
+}
+
+export function getInstrumentSearchSettings(accountId: string) {
+    return getJson<InstrumentSearchSettings>(
+        `${services.broker()}/instrument/search-settings?accountId=${encodeURIComponent(accountId)}`
+    )
+}
 
 /** Server-sent event the broker sends when Feature Management flags change. */
 export const FLAGS_CHANGED_EVENT = "flags-changed"
