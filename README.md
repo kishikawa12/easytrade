@@ -328,6 +328,9 @@ Services pick up the change within about 10 seconds.
 > SDK key, turn patterns on at deploy time with `ENABLE_*` environment variables instead,
 > for example `ENABLE_HIGH_CPU_USAGE=true make start`. See
 > [Without Feature Management](docs/feature-management/index.md#without-feature-management).
+>
+> broker-service ships without a flag provider, so its flags stay at their code defaults
+> until you [add Feature Management in three lines](docs/feature-management/add-to-broker-service.md).
 
 ## Feature Management use cases
 
@@ -342,7 +345,8 @@ flags, for demoing everyday flag work:
   looks healthy.
 
 See [Feature Management use cases](docs/use-cases/index.md). These flags only work with
-Feature Management: without an SDK key they stay off.
+Feature Management: without an SDK key they stay off. Both live in broker-service, so first
+[add Feature Management to it in three lines](docs/feature-management/add-to-broker-service.md).
 
 ## EasyTrade on Dynatrace - how to configure
 

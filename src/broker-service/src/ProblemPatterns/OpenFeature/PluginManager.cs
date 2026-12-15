@@ -1,21 +1,15 @@
-using Dynatrace.OpenFeature;
 using OpenFeature;
 using OpenFeature.Constant;
 using OpenFeature.Model;
 
 namespace EasyTrade.BrokerService.ProblemPatterns.OpenFeature;
 
-/// <param name="provider">The flag provider; null when Feature Management is misconfigured.</param>
-/// <param name="logger">Logger for provider state and flag changes.</param>
-/// <param name="featureManagement">
-/// Whether <paramref name="provider"/> is Dynatrace Feature Management. Detected from the
-/// provider's type when null; tests pass true to let an in-memory provider stand in for it.
+/// <param name="provider">
+/// The flag provider, e.g. Dynatrace Feature Management; null to keep every flag at its code default.
 /// </param>
-public class PluginManager(
-    FeatureProvider? provider,
-    ILogger<PluginManager> logger,
-    bool? featureManagement = null
-) : IPluginManager
+/// <param name="logger">Logger for provider state and flag changes.</param>
+public class PluginManager(FeatureProvider? provider, ILogger<PluginManager> logger)
+    : IPluginManager
 {
     // Upper bound on how long startup waits for the first flag configuration.
     // Until the provider is ready, every flag keeps its code default.
@@ -24,10 +18,9 @@ public class PluginManager(
     private readonly Api _openFeature = Api.Instance;
     private bool _initialized = false;
 
-    private readonly bool _featureManagement = featureManagement ?? provider is DynatraceProvider;
+    private readonly bool _featureManagement = provider is not null;
 
-    // Only Feature Management changes flags at runtime. The in-memory provider could, but
-    // it's filled once from ENABLE_* at startup and never updated.
+    // Without a provider nothing can change a flag at runtime.
     public bool SupportsLiveUpdates => _featureManagement;
 
     private long _configurationVersion;
@@ -39,10 +32,8 @@ public class PluginManager(
     public Task<bool> GetPluginState(string pluginName, bool defaultValue) =>
         _openFeature.GetClient().GetBooleanValueAsync(pluginName, defaultValue);
 
-    // String and number flags are use cases, which only Feature Management defines: the
-    // ENABLE_* provider holds the seven problem-pattern booleans and nothing else. Without
-    // Feature Management they return their default without asking OpenFeature, which would
-    // otherwise report a missing flag on every request.
+    // Without a provider, string and number flags return their default without asking
+    // OpenFeature, which would otherwise report a missing provider on every request.
     public Task<string> GetStringValue(
         string flagKey,
         string defaultValue,
@@ -78,7 +69,7 @@ public class PluginManager(
         }
         _initialized = true;
 
-        // No provider (invalid Feature Management configuration, already logged): flags keep their code defaults.
+        // No provider: flags keep their code defaults.
         if (provider is null)
         {
             return;
