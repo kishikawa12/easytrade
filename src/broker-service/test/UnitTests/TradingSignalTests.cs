@@ -127,13 +127,13 @@ public class TradingSignalTests
     [Theory]
     [InlineData(TradingSignalService.V1)]
     [InlineData(TradingSignalService.V2)]
-    public async Task GetSignals_ReleasedVersion_ReturnsSignalPerInstrumentWithEnoughHistory(
+    public async Task GetSignalsForVersion_ReleasedVersion_ReturnsSignalPerInstrumentWithEnoughHistory(
         string version
     )
     {
-        var service = BuildService(new FakePluginManager(version), Prices);
+        var service = BuildService(new FakePluginManager(), Prices);
 
-        var signals = await service.GetSignals(Guid.NewGuid());
+        var signals = await service.GetSignalsForVersion(version);
 
         Assert.Equal(
             ExpectedSignals.OrderBy(s => s.InstrumentId),
@@ -144,7 +144,7 @@ public class TradingSignalTests
     [Theory]
     [InlineData(TradingSignalService.V1)]
     [InlineData(TradingSignalService.V2)]
-    public async Task GetSignals_ReplayWindow_IgnoresOlderPrices(string version)
+    public async Task GetSignalsForVersion_ReplayWindow_IgnoresOlderPrices(string version)
     {
         // Two hours falling, then one hour rising. A one-hour window sees only the rise,
         // so every call in it is a right Buy; the whole history would include wrong calls.
@@ -156,9 +156,9 @@ public class TradingSignalTests
                     .Concat(Enumerable.Range(1, 60).Select(i => 76M + i * 0.2M))
             )
             .ToList();
-        var service = BuildService(new FakePluginManager(version), prices, replayHours: 1);
+        var service = BuildService(new FakePluginManager(), prices, replayHours: 1);
 
-        var signals = await service.GetSignals(Guid.NewGuid());
+        var signals = await service.GetSignalsForVersion(version);
 
         Assert.Equal([new TradingSignalDTO(RisingId, TradingSignal.Buy, 1.00M)], signals);
     }
@@ -167,17 +167,17 @@ public class TradingSignalTests
     [InlineData(TradingSignalService.Off)]
     [InlineData("v3")]
     [InlineData("")]
-    public async Task GetSignals_OffOrUnknownVersion_ReturnsNoSignals(string version)
+    public async Task GetSignalsForVersion_OffOrUnknownVersion_ReturnsNoSignals(string version)
     {
-        var service = BuildService(new FakePluginManager(version), Prices);
+        var service = BuildService(new FakePluginManager(), Prices);
 
-        var signals = await service.GetSignals(Guid.NewGuid());
+        var signals = await service.GetSignalsForVersion(version);
 
         Assert.Empty(signals);
     }
 
     [Fact]
-    public async Task GetSignals_FlagNotSet_ReturnsNoSignals()
+    public async Task GetSignals_DefaultOff_ReturnsNoSignals()
     {
         var service = BuildService(new FakePluginManager((_, _) => null), Prices);
 
@@ -194,26 +194,6 @@ public class TradingSignalTests
         var signals = await service.GetSignals(null);
 
         Assert.Empty(signals);
-    }
-
-    [Fact]
-    public async Task GetSignals_VersionTargetedToOneAccount_OnlyThatAccountGetsSignals()
-    {
-        var targetedAccount = Guid.NewGuid();
-        var service = BuildService(
-            new FakePluginManager(
-                (flag, targetingKey) =>
-                    flag == Constants.TradingSignals && targetingKey == targetedAccount.ToString()
-                        ? TradingSignalService.V1
-                        : null
-            ),
-            Prices
-        );
-
-        var targeted = await service.GetSignals(targetedAccount);
-        var other = await service.GetSignals(Guid.NewGuid());
-
-        Assert.Equal((ExpectedSignals.Length, 0), (targeted.Count(), other.Count()));
     }
 
     private static TradingSignalService BuildService(
