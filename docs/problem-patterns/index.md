@@ -56,6 +56,10 @@ environment variable (Helm: `global.featureFlags.*`) at deploy time instead, for
 the pattern off again means redeploying. See
 [Without Feature Management](../feature-management/index.md#without-feature-management).
 
+broker-service ships without a flag provider and ignores `ENABLE_*`, so DbNotResponding,
+CreditCardValidation and its part of HighCpuUsage need Feature Management. See
+[Add Feature Management to broker-service in three lines](../feature-management/add-to-broker-service.md).
+
 ## Flag defaults and lockdown
 
 Every flag defaults to off in code. A flag that is missing from Feature Management, or an

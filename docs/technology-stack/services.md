@@ -142,11 +142,14 @@ flowchart TD
     fm[("Dynatrace Feature<br/>Management")]
 ```
 
-Dashed lines are flag evaluations. The four flag-reading services use the Dynatrace
-OpenFeature provider, which syncs flag configuration from Dynatrace Feature Management
-in the background; see [Feature Management setup](../feature-management/index.md).
-Without an SDK key they use OpenFeature's in-memory provider instead, filled once at
-startup from `ENABLE_*` environment variables.
+Dashed lines are flag evaluations. background-service, credit-card-order-service and
+offer-service use the Dynatrace OpenFeature provider, which syncs flag configuration
+from Dynatrace Feature Management in the background; see
+[Feature Management setup](../feature-management/index.md). Without an SDK key they use
+OpenFeature's in-memory provider instead, filled once at startup from `ENABLE_*`
+environment variables. broker-service ships without a provider, so its flags use their
+code defaults until you
+[add Feature Management in three lines](../feature-management/add-to-broker-service.md).
 
 ## XML-capable services
 

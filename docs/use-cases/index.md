@@ -8,6 +8,8 @@ fix, while Dynatrace shows the effect of each flag change.
 
 Each use case has its own flag. Create it in Feature Management next to the
 problem-pattern flags; see [Feature Management setup](../feature-management/index.md).
+Both use cases live in broker-service, which ships without a flag provider: first
+[add Feature Management to it in three lines](../feature-management/add-to-broker-service.md).
 
 | Use case | Flag key | Shows |
 |---|---|---|

@@ -20,8 +20,8 @@ public interface IPluginManager
     Task<double> GetNumberValue(string flagKey, double defaultValue, string? targetingKey = null);
 
     /// <summary>
-    /// Whether flag values can change while the service runs: true with Dynatrace Feature
-    /// Management, false for ENABLE_* values (read once at startup) or without a provider.
+    /// Whether flag values can change while the service runs: true with a provider such as
+    /// Dynatrace Feature Management, false without one.
     /// </summary>
     bool SupportsLiveUpdates { get; }
 

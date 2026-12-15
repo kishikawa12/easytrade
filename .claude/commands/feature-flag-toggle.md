@@ -25,7 +25,9 @@ Toggle the EasyTrade problem pattern given in $ARGUMENTS (a pattern name, and op
 
    If the deployment has no SDK key (`DT_FM_SDK_KEY` unset), the flag comes from its
    `ENABLE_*` variable instead: `ENABLE_` plus the flag key in upper case, e.g.
-   `ENABLE_HIGH_CPU_USAGE`. It is read once at startup, so changing it means a redeploy:
+   `ENABLE_HIGH_CPU_USAGE`. broker-service ignores these and ships without a flag provider
+   (see `docs/feature-management/add-to-broker-service.md`). It is read once at startup,
+   so changing it means a redeploy:
    - Compose: `ENABLE_HIGH_CPU_USAGE=true make start` (recreates the affected containers)
    - Helm: `helm upgrade easytrade helm/easytrade -n easytrade --reuse-values --set global.featureFlags.highCpuUsage=true`
 
