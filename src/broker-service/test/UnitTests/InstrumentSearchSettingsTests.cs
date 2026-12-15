@@ -28,12 +28,12 @@ public class InstrumentSearchSettingsTests
         var flags = new FakePluginManager
         {
             BooleanValue = (flagKey, target) =>
-                (flagKey, target) == ("instrument_search_enabled", targetingKey) ? true : null,
+                (flagKey, target) == ("instruments-filter", targetingKey) ? true : null,
             NumberValue = (flagKey, target) =>
                 (flagKey, target) switch
                 {
-                    ("instrument_search_min_chars", var key) when key == targetingKey => 3,
-                    ("instrument_search_delay_ms", var key) when key == targetingKey => 0,
+                    ("instruments-min-characters", var key) when key == targetingKey => 3,
+                    ("instruments-filter-speed", var key) when key == targetingKey => 0,
                     _ => null,
                 },
         };
