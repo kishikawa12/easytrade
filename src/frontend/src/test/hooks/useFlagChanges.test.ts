@@ -36,12 +36,12 @@ describe("useFlagChanges", () => {
 
             flagsChanged(FakeEventSource.latest(), [
                 FLAG,
-                "instruments-filter",
+                "config-instruments-filter",
             ])
 
             expect(onChange).toHaveBeenCalledWith([
                 FLAG,
-                "instruments-filter",
+                "config-instruments-filter",
             ])
         })
 

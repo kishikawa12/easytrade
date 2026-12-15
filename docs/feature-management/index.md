@@ -34,7 +34,7 @@ The [use cases](../use-cases/index.md) add these flags:
 |---|---|---|---|---|---|
 | `trading_signals` | String | `off`, `v1`, `v2` | `off` | broker-service | Buy/Hold/Sell badges on the Instruments page (hit rate in the tooltip). `v1` is a slow release, `v2` the fixed one. The account ID is the targeting key. See [Trading Signals](../use-cases/trading-signals.md). |
 | `quick_buy_order_limit` | Number | any dollar amount | no limit | broker-service | Quick buys worth more than the value are rejected with a 400. The account ID is the targeting key. See [Order Limit](../use-cases/order-limit.md). |
-| `instruments-filter` | Boolean | `false`, `true` | `false` | broker-service | Shows the search field on the Instruments page. See [Instruments Search](../use-cases/instrument-search.md). |
+| `config-instruments-filter` | Boolean | `false`, `true` | `false` | broker-service | Shows the search field on the Instruments page. See [Instruments Search](../use-cases/instrument-search.md). |
 | `instruments-min-characters` | Number | positive whole number | `1` | broker-service | Sets the minimum query length; try `3` in the [demo](../use-cases/instrument-search.md). |
 | `instruments-filter-speed` | Number | nonnegative whole milliseconds | `300` | broker-service | Delays each qualifying keystroke's results; `0` is instant. See [Instruments Search](../use-cases/instrument-search.md). |
 

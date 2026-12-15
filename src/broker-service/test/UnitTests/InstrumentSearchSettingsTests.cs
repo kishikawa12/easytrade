@@ -28,7 +28,7 @@ public class InstrumentSearchSettingsTests
         var flags = new FakePluginManager
         {
             BooleanValue = (flagKey, target) =>
-                (flagKey, target) == ("instruments-filter", targetingKey) ? true : null,
+                (flagKey, target) == ("config-instruments-filter", targetingKey) ? true : null,
             NumberValue = (flagKey, target) =>
                 (flagKey, target) switch
                 {

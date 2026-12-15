@@ -18,7 +18,7 @@
         public const string CreditCardValidation = "credit_card_validation";
         public const string TradingSignals = "trading_signals";
         public const string QuickBuyOrderLimit = "quick_buy_order_limit";
-        public const string InstrumentSearchEnabled = "instruments-filter";
+        public const string InstrumentSearchEnabled = "config-instruments-filter";
         public const string InstrumentSearchMinChars = "instruments-min-characters";
         public const string InstrumentSearchDelayMs = "instruments-filter-speed";
         public const string MainframeServiceAddress = "MAINFRAME_SERVICE_ADDRESS";

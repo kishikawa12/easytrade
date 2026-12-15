@@ -14,7 +14,7 @@ import {
 import { instrumentSearchKeys, signalKeys } from "../../utils/queryKeys"
 
 const INSTRUMENT_SEARCH_FLAGS = [
-    "instruments-filter",
+    "config-instruments-filter",
     "instruments-min-characters",
     "instruments-filter-speed",
 ]

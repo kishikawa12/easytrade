@@ -204,7 +204,7 @@ describe("InstrumentsPage", () => {
             vi.mocked(getInstrumentSearchSettings).mockResolvedValue(
                 searchEnabled
             )
-            act(() => flagsChanged(["instruments-filter"]))
+            act(() => flagsChanged(["config-instruments-filter"]))
             const search = await screen.findByRole("searchbox", {
                 name: "Search instruments",
             })
@@ -222,14 +222,14 @@ describe("InstrumentsPage", () => {
                 ...searchEnabled,
                 enabled: false,
             })
-            act(() => flagsChanged(["instruments-filter"]))
+            act(() => flagsChanged(["config-instruments-filter"]))
             await screen.findByText("BBB")
             expect(screen.queryByRole("searchbox")).not.toBeInTheDocument()
 
             vi.mocked(getInstrumentSearchSettings).mockResolvedValue(
                 searchEnabled
             )
-            act(() => flagsChanged(["instruments-filter"]))
+            act(() => flagsChanged(["config-instruments-filter"]))
             expect(await screen.findByRole("searchbox")).toHaveValue("")
         })
 

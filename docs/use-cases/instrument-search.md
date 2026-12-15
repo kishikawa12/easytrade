@@ -5,7 +5,7 @@ The broker evaluates these flags using the account ID as the targeting key.
 
 | Flag key | Type | Default | What it does |
 |---|---|---|---|
-| `instruments-filter` | Boolean | `false` | Shows or hides the Instruments search field. |
+| `config-instruments-filter` | Boolean | `false` | Shows or hides the Instruments search field. |
 | `instruments-min-characters` | Number | `1` | Minimum number of characters after trimming spaces. Try `3`. |
 | `instruments-filter-speed` | Number | `300` | Simulated result delay in milliseconds. Try `0` or `1200`. |
 
@@ -21,12 +21,12 @@ Create the flags above. Keep the Instruments page open throughout; allow about 1
 flag change to reach the page, independently of the search delay.
 
 1. Start with search disabled. The Instruments page shows all cards and no search field.
-2. Set `instruments-filter` to `true`. Type `t`: the list narrows after 300 ms.
+2. Set `config-instruments-filter` to `true`. Type `t`: the list narrows after 300 ms.
 3. Set `instruments-min-characters` to `3`. With `t` or `tr` the full list stays visible. Type `tra`
    to find matches such as EasyTravel after 300 ms.
 4. Set `instruments-filter-speed` to `0` and edit the query. The results update immediately.
    Set it to `1200` and edit again to see the longer lag.
-5. Set `instruments-filter` back to `false`. The field disappears and the full list returns.
+5. Set `config-instruments-filter` back to `false`. The field disappears and the full list returns.
 
 Use the **Effective instrument search settings for account** request in
 [`broker-service.http`](../../src/broker-service/broker-service.http) to check the broker's
