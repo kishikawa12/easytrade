@@ -5,8 +5,8 @@ namespace EasyTrade.BrokerService.Test.Fakes;
 /// <summary>
 /// Serves string flags from a function of (flag key, targeting key), so tests don't
 /// touch OpenFeature's process-wide singleton. Number flags come from <see cref="NumberValue"/>
-/// and every evaluation is recorded in <see cref="EvaluatedNumberFlags"/>. Boolean flags
-/// return their default and are recorded in <see cref="EvaluatedBooleanFlags"/>.
+/// and every evaluation is recorded in <see cref="EvaluatedNumberFlags"/>. Problem-pattern
+/// evaluations return their default and are recorded in <see cref="EvaluatedBooleanFlags"/>.
 /// </summary>
 public class FakePluginManager(Func<string, string?, string?> stringValue) : IPluginManager
 {
@@ -28,6 +28,8 @@ public class FakePluginManager(Func<string, string?, string?> stringValue) : IPl
 
     /// <summary>Serves number flags from (flag key, targeting key); null means "use the default".</summary>
     public Func<string, string?, double?> NumberValue { get; init; } = (_, _) => null;
+
+    public Func<string, string?, bool?> BooleanValue { get; init; } = (_, _) => null;
 
     public bool SupportsLiveUpdates { get; init; }
 
@@ -65,6 +67,12 @@ public class FakePluginManager(Func<string, string?, string?> stringValue) : IPl
         }
         return Task.FromResult(defaultValue);
     }
+
+    public Task<bool> GetBooleanValue(
+        string flagKey,
+        bool defaultValue,
+        string? targetingKey = null
+    ) => Task.FromResult(BooleanValue(flagKey, targetingKey) ?? defaultValue);
 
     public Task<double> GetNumberValue(
         string flagKey,

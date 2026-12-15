@@ -39,6 +39,17 @@ public class PluginManager(
     public Task<bool> GetPluginState(string pluginName, bool defaultValue) =>
         _openFeature.GetClient().GetBooleanValueAsync(pluginName, defaultValue);
 
+    public Task<bool> GetBooleanValue(
+        string flagKey,
+        bool defaultValue,
+        string? targetingKey = null
+    ) =>
+        _featureManagement
+            ? _openFeature
+                .GetClient()
+                .GetBooleanValueAsync(flagKey, defaultValue, TargetingContext(targetingKey))
+            : Task.FromResult(defaultValue);
+
     // String and number flags are use cases, which only Feature Management defines: the
     // ENABLE_* provider holds the seven problem-pattern booleans and nothing else. Without
     // Feature Management they return their default without asking OpenFeature, which would

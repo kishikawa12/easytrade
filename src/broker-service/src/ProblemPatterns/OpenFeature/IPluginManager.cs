@@ -6,6 +6,12 @@ public interface IPluginManager
     Task<bool> GetPluginState(string pluginName, bool defaultValue);
 
     /// <summary>
+    /// Evaluates a Feature Management boolean flag, optionally targeted by account.
+    /// Without Feature Management it returns <paramref name="defaultValue"/> without evaluating.
+    /// </summary>
+    Task<bool> GetBooleanValue(string flagKey, bool defaultValue, string? targetingKey = null);
+
+    /// <summary>
     /// Evaluates a string flag. The targeting key (e.g. an account ID) lets Feature
     /// Management serve different variants to different callers. Without Feature
     /// Management it returns <paramref name="defaultValue"/> without evaluating.

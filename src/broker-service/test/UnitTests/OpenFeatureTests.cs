@@ -64,6 +64,24 @@ public class OpenFeatureTests : IAsyncLifetime
         Assert.True(value);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GetBooleanValue_FlagOn_UsesProviderOnlyWithFeatureManagement(
+        bool featureManagement
+    )
+    {
+        var provider = WithFlag(Constants.InstrumentSearchEnabled, true);
+        var pluginManager = await BuildPluginManager(
+            provider,
+            featureManagement: featureManagement
+        );
+
+        var value = await pluginManager.GetBooleanValue(Constants.InstrumentSearchEnabled, false);
+
+        Assert.Equal(featureManagement, value);
+    }
+
     [Fact]
     public async Task GetStringValue_FlagSet_ReturnsVariantValue()
     {

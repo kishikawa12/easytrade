@@ -6,10 +6,11 @@
 everyday feature-flag work instead: releasing a feature, rolling it back, and shipping a
 fix, while Dynatrace shows the effect of each flag change.
 
-Each use case has its own flag. Create it in Feature Management next to the
+Create the flags below in Feature Management next to the
 problem-pattern flags; see [Feature Management setup](../feature-management/index.md).
 
 | Use case | Flag key | Shows |
 |---|---|---|
 | [Trading Signals](trading-signals.md) | `trading_signals` | A release that slows the Instruments page down, the rollback, and the fixed release |
 | [Order Limit](order-limit.md) | `quick_buy_order_limit` | A wrong value in a flag that rejects quick buys while the service looks healthy, and the fix |
+| [Instruments Search](instrument-search.md) | `config-instruments-filter`, `instruments-min-characters`, `instruments-filter-speed`, `instruments-async` | A feature launch and live changes to search behavior without a redeploy |

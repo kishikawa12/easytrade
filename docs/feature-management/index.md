@@ -34,8 +34,12 @@ The [use cases](../use-cases/index.md) add these flags:
 |---|---|---|---|---|---|
 | `trading_signals` | String | `off`, `v1`, `v2` | `off` | broker-service | Buy/Hold/Sell badges on the Instruments page (hit rate in the tooltip). `v1` is a slow release, `v2` the fixed one. The account ID is the targeting key. See [Trading Signals](../use-cases/trading-signals.md). |
 | `quick_buy_order_limit` | Number | any dollar amount | no limit | broker-service | Quick buys worth more than the value are rejected with a 400. The account ID is the targeting key. See [Order Limit](../use-cases/order-limit.md). |
+| `config-instruments-filter` | Boolean | `false`, `true` | `false` | broker-service | Shows the search field on the Instruments page. See [Instruments Search](../use-cases/instrument-search.md). |
+| `instruments-min-characters` | Number | positive whole number | `1` | broker-service | Sets the minimum query length; try `3` in the [demo](../use-cases/instrument-search.md). |
+| `instruments-filter-speed` | Number | nonnegative whole milliseconds | `300` | broker-service | Delays each qualifying keystroke's results; `0` is instant. See [Instruments Search](../use-cases/instrument-search.md). |
+| `instruments-async` | Boolean | `false`, `true` | `true` | broker-service | Allows typing while search runs; `false` blocks the page until results arrive. See [Instruments Search](../use-cases/instrument-search.md). |
 
-A flag that is missing from Feature Management behaves like a flag that is off.
+A flag that is missing from Feature Management uses the default shown above.
 
 ## 2. Create an SDK key
 
@@ -83,10 +87,16 @@ a proxy:
 | `DT_FM_CONFIG_ORIGIN` | Dynatrace CDN | Where flag configuration is fetched from |
 | `DT_FM_METRICS_ORIGIN` | Dynatrace | Where flag evaluation metrics are sent |
 
+For local development, `compose.dev.yaml` passes `DT_FM_CONFIG_ORIGIN` from your
+shell to the flag-reading services. If your Dynatrace administrator confirms a
+custom origin, export it alongside `DT_FM_SDK_KEY` and recreate the affected
+services (for example, `make restart services=broker-service` for the Instruments
+demo). Use the configuration origin, not the tenant's browser URL.
+
 ## How quickly changes apply
 
 Services pick up a changed flag within about 10 seconds. If a service can't reach
-Feature Management when it starts, every flag uses its code default (off) until it
+Feature Management when it starts, every flag uses its code default until it
 connects.
 
 ## Without Feature Management
@@ -110,8 +120,8 @@ Every flag-reading service reads all seven variables, and the compose files and 
 chart pass all of them to all four services. Set a flag once and every service that
 uses it sees the same value.
 
-The use-case flags have no environment variable: without Feature Management they stay
-off.
+The use-case flags have no environment variable: without Feature Management they use
+the defaults listed above.
 
 **Kubernetes (Helm):**
 
@@ -128,5 +138,5 @@ ENABLE_HIGH_CPU_USAGE=true make start
 
 When an SDK key is set, Feature Management is the only source: `ENABLE_*` values are
 ignored, and each service logs a warning if any of them is `true`. An invalid SDK key
-also counts as set. The service logs an error and every flag stays off. It does not
+also counts as set. The service logs an error and uses code defaults. It does not
 fall back to the environment variables.
