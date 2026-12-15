@@ -1,4 +1,3 @@
-using Dynatrace.OpenFeature;
 using EasyTrade.BrokerService.Helpers;
 using EasyTrade.BrokerService.ProblemPatterns.OpenFeature;
 using Microsoft.Extensions.Configuration;
@@ -13,10 +12,6 @@ namespace EasyTrade.BrokerService.Test.UnitTests;
 [Collection("OpenFeature")]
 public class OpenFeatureTests : IAsyncLifetime
 {
-    // Well-formed but fake SDK key; nothing is fetched in these tests.
-    private const string FakeSdkKey =
-        "dt01.server_us_abcdefghij12.0123456789abcdef0123456789abcdef_abcdef1234";
-
     // OpenFeature's API is a process-wide singleton: reset it around every test.
     public Task InitializeAsync() => Api.Instance.ShutdownAsync();
 
@@ -321,39 +316,6 @@ public class OpenFeatureTests : IAsyncLifetime
     }
 
     [Fact]
-    public void FromConfiguration_SdkKeyAndEnvFlagSet_ReturnsDynatraceProvider()
-    {
-        var provider = FeatureManagementProvider.FromConfiguration(
-            Configuration(FakeSdkKey, ("ENABLE_HIGH_CPU_USAGE", "true")),
-            NullLoggerFactory.Instance
-        );
-
-        Assert.IsType<DynatraceProvider>(provider);
-    }
-
-    [Fact]
-    public void FromConfiguration_MalformedSdkKey_ReturnsNull()
-    {
-        var provider = FeatureManagementProvider.FromConfiguration(
-            Configuration(sdkKey: "not-a-valid-key"),
-            NullLoggerFactory.Instance
-        );
-
-        Assert.Null(provider);
-    }
-
-    [Fact]
-    public void FromConfiguration_SdkKeySet_ReturnsDynatraceProvider()
-    {
-        var provider = FeatureManagementProvider.FromConfiguration(
-            Configuration(FakeSdkKey),
-            NullLoggerFactory.Instance
-        );
-
-        Assert.IsType<DynatraceProvider>(provider);
-    }
-
-    [Fact]
     public async Task SupportsLiveUpdates_NoSdkKey_False()
     {
         var pluginManager = await BuildPluginManager(
@@ -372,21 +334,6 @@ public class OpenFeatureTests : IAsyncLifetime
         var pluginManager = await BuildPluginManager(provider: null);
 
         Assert.False(pluginManager.SupportsLiveUpdates);
-    }
-
-    [Fact]
-    public void SupportsLiveUpdates_SdkKeySet_True()
-    {
-        // Not initialized: that would fetch the configuration.
-        var pluginManager = new PluginManager(
-            FeatureManagementProvider.FromConfiguration(
-                Configuration(FakeSdkKey),
-                NullLoggerFactory.Instance
-            ),
-            NullLogger<PluginManager>.Instance
-        );
-
-        Assert.True(pluginManager.SupportsLiveUpdates);
     }
 
     [Fact]
@@ -481,10 +428,7 @@ public class OpenFeatureTests : IAsyncLifetime
         params (string Key, string Value)[] env
     )
     {
-        var values = new Dictionary<string, string?>
-        {
-            [Constants.FeatureManagementSdkKey] = sdkKey,
-        };
+        var values = new Dictionary<string, string?> { ["DT_FM_SDK_KEY"] = sdkKey };
         foreach (var (key, value) in env)
         {
             values[key] = value;

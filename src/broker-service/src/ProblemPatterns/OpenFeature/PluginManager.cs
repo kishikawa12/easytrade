@@ -1,15 +1,16 @@
-using Dynatrace.OpenFeature;
 using OpenFeature;
 using OpenFeature.Constant;
 using OpenFeature.Model;
+using OpenFeature.Providers.Memory;
 
 namespace EasyTrade.BrokerService.ProblemPatterns.OpenFeature;
 
-/// <param name="provider">The flag provider; null when Feature Management is misconfigured.</param>
+/// <param name="provider">The flag provider; null to keep every flag at its code default.</param>
 /// <param name="logger">Logger for provider state and flag changes.</param>
 /// <param name="featureManagement">
-/// Whether <paramref name="provider"/> is Dynatrace Feature Management. Detected from the
-/// provider's type when null; tests pass true to let an in-memory provider stand in for it.
+/// Whether <paramref name="provider"/> is Dynatrace Feature Management. When null, any provider
+/// other than the in-memory ENABLE_* one counts; tests pass true to let an in-memory
+/// provider stand in for it.
 /// </param>
 public class PluginManager(
     FeatureProvider? provider,
@@ -24,7 +25,8 @@ public class PluginManager(
     private readonly Api _openFeature = Api.Instance;
     private bool _initialized = false;
 
-    private readonly bool _featureManagement = featureManagement ?? provider is DynatraceProvider;
+    private readonly bool _featureManagement =
+        featureManagement ?? provider is not (null or InMemoryProvider);
 
     // Only Feature Management changes flags at runtime. The in-memory provider could, but
     // it's filled once from ENABLE_* at startup and never updated.
@@ -89,7 +91,7 @@ public class PluginManager(
         }
         _initialized = true;
 
-        // No provider (invalid Feature Management configuration, already logged): flags keep their code defaults.
+        // No provider: flags keep their code defaults.
         if (provider is null)
         {
             return;

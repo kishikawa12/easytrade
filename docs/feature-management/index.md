@@ -9,6 +9,11 @@ for its language. The provider fetches the flag configuration for one SDK key an
 evaluates flags inside the service, so turning a flag on or off needs no restart or
 redeploy.
 
+broker-service is the exception: it ships without the provider so you can show how
+little code it takes. See
+[Add Feature Management to broker-service in three lines](add-to-broker-service.md).
+Until you add those lines, broker-service always behaves as if no SDK key is set.
+
 Without an SDK key, EasyTrade still runs normally, and you can still turn problem
 patterns on at deploy time with environment variables. See
 [Without Feature Management](#without-feature-management).

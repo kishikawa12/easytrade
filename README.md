@@ -346,7 +346,8 @@ flags, for demoing everyday flag work:
   between an inline spinner (`true`, the default) and a page-blocking spinner (`false`).
 
 See [Feature Management use cases](docs/use-cases/index.md). These demos require a
-Feature Management SDK key.
+Feature Management SDK key, and broker-service ships without the Dynatrace provider:
+[add it in three lines](docs/feature-management/add-to-broker-service.md) first.
 
 ## EasyTrade on Dynatrace - how to configure
 

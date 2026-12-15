@@ -4,9 +4,6 @@
     {
         public const string PricingServiceAddress = "PRICING_SERVICE_ADDRESS";
         public const string DbAdapterAddress = "DB_ADAPTER_ADDRESS";
-        public const string FeatureManagementSdkKey = "DT_FM_SDK_KEY";
-        public const string FeatureManagementConfigOrigin = "DT_FM_CONFIG_ORIGIN";
-        public const string FeatureManagementMetricsOrigin = "DT_FM_METRICS_ORIGIN";
         public const string HighCpuUsageRequestDelayMs = "HIGH_CPU_USAGE_REQUEST_DELAY_MS";
         public const string HighCpuUsageConcurrency = "HIGH_CPU_USAGE_CONCURRENCY";
         public const string TradingSignalsReplayHours = "TRADING_SIGNALS_REPLAY_HOURS";

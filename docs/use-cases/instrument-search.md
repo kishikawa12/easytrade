@@ -17,7 +17,9 @@ only in the browser; no search request goes to the broker.
 
 ## Run the demo
 
-Deploy the branch with an SDK key for a [test Feature Management environment](../feature-management/index.md).
+broker-service ships without the Dynatrace provider, so first
+[add Feature Management in three lines](../feature-management/add-to-broker-service.md). Then deploy
+with an SDK key for a [test Feature Management environment](../feature-management/index.md).
 Create the flags above. Keep the Instruments page open throughout; allow about 10 seconds for each
 flag change to reach the page, independently of the search delay.
 
@@ -34,7 +36,7 @@ flag change to reach the page, independently of the search delay.
 
 Use the **Effective instrument search settings for account** request in
 [`broker-service.http`](../../src/broker-service/broker-service.http) to check the broker's
-resolved settings. Without an SDK key or with the search flag disabled, it returns
+resolved settings. Without the provider, without an SDK key, or with the search flag disabled, it returns
 `{"enabled":false,"minChars":1,"delayMs":300,"async":true}`. The two numeric flags accept whole values up to
 2,147,483,647. A minimum less than `1`, a negative delay, or any other invalid value uses that
 flag's default.
