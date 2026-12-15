@@ -86,6 +86,12 @@ a proxy:
 | `DT_FM_CONFIG_ORIGIN` | Dynatrace CDN | Where flag configuration is fetched from |
 | `DT_FM_METRICS_ORIGIN` | Dynatrace | Where flag evaluation metrics are sent |
 
+For local development, `compose.dev.yaml` passes `DT_FM_CONFIG_ORIGIN` from your
+shell to the flag-reading services. If your Dynatrace administrator confirms a
+custom origin, export it alongside `DT_FM_SDK_KEY` and recreate the affected
+services (for example, `make restart services=broker-service` for the Instruments
+demo). Use the configuration origin, not the tenant's browser URL.
+
 ## How quickly changes apply
 
 Services pick up a changed flag within about 10 seconds. If a service can't reach
