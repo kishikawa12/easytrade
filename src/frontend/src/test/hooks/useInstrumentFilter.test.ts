@@ -20,6 +20,7 @@ describe("useInstrumentFilter", () => {
         const { result } = renderHook(() => useInstrumentFilter(true, 1, 300))
 
         act(() => result.current.updateQuery("A"))
+        expect(result.current.isPending).toBe(true)
         advanceTime(100)
         act(() => result.current.updateQuery("AB"))
         advanceTime(199)
@@ -27,12 +28,14 @@ describe("useInstrumentFilter", () => {
 
         advanceTime(1)
         expect(result.current.appliedQuery).toBe("a")
+        expect(result.current.isPending).toBe(true)
 
         advanceTime(99)
         expect(result.current.appliedQuery).toBe("a")
 
         advanceTime(1)
         expect(result.current.appliedQuery).toBe("ab")
+        expect(result.current.isPending).toBe(false)
     })
 
     test("clearing restores the full list immediately and cancels pending filters", () => {
@@ -43,6 +46,7 @@ describe("useInstrumentFilter", () => {
         act(() => result.current.updateQuery("AB"))
         act(() => result.current.updateQuery(""))
         expect(result.current.appliedQuery).toBe("")
+        expect(result.current.isPending).toBe(false)
 
         advanceTime(300)
         expect(result.current.appliedQuery).toBe("")

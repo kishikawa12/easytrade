@@ -19,6 +19,7 @@
         public const string TradingSignals = "trading_signals";
         public const string QuickBuyOrderLimit = "quick_buy_order_limit";
         public const string InstrumentSearchEnabled = "config-instruments-filter";
+        public const string InstrumentSearchAsync = "instruments-async";
         public const string InstrumentSearchMinChars = "instruments-min-characters";
         public const string InstrumentSearchDelayMs = "instruments-filter-speed";
         public const string MainframeServiceAddress = "MAINFRAME_SERVICE_ADDRESS";

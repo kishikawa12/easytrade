@@ -7,6 +7,7 @@ export function useInstrumentFilter(
 ) {
     const [query, setQuery] = useState("")
     const [appliedQuery, setAppliedQuery] = useState("")
+    const [isPending, setIsPending] = useState(false)
     const latestQuery = useRef("")
     const pendingTimers = useRef(new Set<number>())
 
@@ -23,12 +24,14 @@ export function useInstrumentFilter(
             if (!enabled || !trimmed || trimmed.length < minChars) {
                 cancelPending()
                 setAppliedQuery("")
+                setIsPending(false)
                 return
             }
 
             const normalized = trimmed.toLowerCase()
             if (delayMs === 0) {
                 setAppliedQuery(normalized)
+                setIsPending(false)
                 return
             }
 
@@ -36,8 +39,10 @@ export function useInstrumentFilter(
             const timer = window.setTimeout(() => {
                 pendingTimers.current.delete(timer)
                 setAppliedQuery(normalized)
+                setIsPending(pendingTimers.current.size > 0)
             }, delayMs)
             pendingTimers.current.add(timer)
+            setIsPending(true)
         },
         [cancelPending, delayMs, enabled, minChars]
     )
@@ -57,5 +62,10 @@ export function useInstrumentFilter(
         return cancelPending
     }, [apply, cancelPending, enabled])
 
-    return { query, updateQuery, appliedQuery: enabled ? appliedQuery : "" }
+    return {
+        query,
+        updateQuery,
+        appliedQuery: enabled ? appliedQuery : "",
+        isPending: enabled && delayMs !== 0 && isPending,
+    }
 }

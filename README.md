@@ -340,9 +340,13 @@ flags, for demoing everyday flag work:
 - Order Limit (`quick_buy_order_limit`: a dollar amount) - quick buys worth more than the
   value are rejected. A wrong value shows up in the business metrics while the service
   looks healthy.
+- [Instruments Search](docs/use-cases/instrument-search.md) - `config-instruments-filter`
+  shows the search field. `instruments-min-characters` and `instruments-filter-speed`
+  control when filtering starts and how long it takes. `instruments-async` switches
+  between an inline spinner (`true`, the default) and a page-blocking spinner (`false`).
 
-See [Feature Management use cases](docs/use-cases/index.md). These flags only work with
-Feature Management: without an SDK key they stay off.
+See [Feature Management use cases](docs/use-cases/index.md). These demos require a
+Feature Management SDK key.
 
 ## EasyTrade on Dynatrace - how to configure
 

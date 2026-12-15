@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useCallback, useEffect, useMemo } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { getInstrumentSearchSettings } from "../../api/featureFlags"
 import InstrumentsGrid from "../../components/instrument/InstrumentsGrid"
 import { PageSpinner } from "../../components/PageSpinner"
@@ -17,7 +17,10 @@ const INSTRUMENT_SEARCH_FLAGS = [
     "config-instruments-filter",
     "instruments-min-characters",
     "instruments-filter-speed",
+    "instruments-async",
 ]
+
+const SEARCH_STATUS = "Searching instruments"
 
 export default function InstrumentsPage() {
     const { userId } = useAuthUser()
@@ -43,11 +46,41 @@ export default function InstrumentsPage() {
     })
     const searchEnabled =
         searchSettings?.enabled === true && !searchSettingsFailed
-    const { query, updateQuery, appliedQuery } = useInstrumentFilter(
+    const asyncSearch = searchSettings?.async ?? true
+    const { query, updateQuery, appliedQuery, isPending } = useInstrumentFilter(
         searchEnabled,
         searchSettings?.minChars ?? 1,
         searchSettings?.delayMs ?? 300
     )
+    const pageReady = instruments !== undefined && !signalsPending
+    const blockingSearch = pageReady && !asyncSearch && isPending
+    const searchInputRef = useRef<HTMLInputElement>(null)
+    const searchDialogRef = useRef<HTMLDialogElement>(null)
+    const restoreSearchFocus = useRef(false)
+
+    useLayoutEffect(() => {
+        const dialog = searchDialogRef.current
+        if (!dialog) return
+
+        const input = searchInputRef.current
+        if (blockingSearch) {
+            if (!dialog.open) {
+                restoreSearchFocus.current = input === document.activeElement
+                dialog.showModal()
+            }
+            return
+        }
+        if (!dialog.open) return
+
+        dialog.close()
+        const focused = document.activeElement
+        if (
+            restoreSearchFocus.current &&
+            (focused === document.body || dialog.contains(focused))
+        ) {
+            input?.focus()
+        }
+    }, [blockingSearch])
 
     // When trading_signals changes in Feature Management, reload the signals as if the
     // page had just been opened: the spinner shows for as long as the new variant takes.
@@ -100,7 +133,7 @@ export default function InstrumentsPage() {
         [tradingSignals]
     )
 
-    if (instruments === undefined || signalsPending) {
+    if (!pageReady) {
         return <PageSpinner />
     }
 
@@ -111,22 +144,45 @@ export default function InstrumentsPage() {
                   code.toLowerCase().includes(appliedQuery)
           )
         : instruments
+    const searchProgress = (
+        <>
+            <span className="spinner" aria-hidden="true" /> {SEARCH_STATUS}
+        </>
+    )
 
     return (
         <div>
             <div className="page-header">
                 <h2>Instruments</h2>
                 {searchEnabled && (
-                    <input
-                        type="search"
-                        className="input"
-                        aria-label="Search instruments"
-                        placeholder="Search by name or ticker"
-                        value={query}
-                        onChange={(event) => updateQuery(event.target.value)}
-                    />
+                    <>
+                        <input
+                            ref={searchInputRef}
+                            type="search"
+                            className="input"
+                            aria-label="Search instruments"
+                            placeholder="Search by name or ticker"
+                            value={query}
+                            onChange={(event) => updateQuery(event.target.value)}
+                        />
+                        {asyncSearch && (
+                            <span
+                                role="status"
+                                style={{ marginInlineStart: "var(--space-2)" }}
+                            >
+                                {isPending && searchProgress}
+                            </span>
+                        )}
+                    </>
                 )}
             </div>
+            <dialog
+                ref={searchDialogRef}
+                aria-label={SEARCH_STATUS}
+                onCancel={(event) => event.preventDefault()}
+            >
+                {blockingSearch && <span role="status">{searchProgress}</span>}
+            </dialog>
             <InstrumentsGrid
                 instruments={filteredInstruments}
                 signals={signals}

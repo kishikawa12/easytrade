@@ -39,8 +39,6 @@ public class PluginManager(
     public Task<bool> GetPluginState(string pluginName, bool defaultValue) =>
         _openFeature.GetClient().GetBooleanValueAsync(pluginName, defaultValue);
 
-    // Demo flags are defined only in Feature Management. The ENABLE_* provider holds only
-    // problem-pattern flags, so return defaults without reporting missing flags on every request.
     public Task<bool> GetBooleanValue(
         string flagKey,
         bool defaultValue,
@@ -52,6 +50,10 @@ public class PluginManager(
                 .GetBooleanValueAsync(flagKey, defaultValue, TargetingContext(targetingKey))
             : Task.FromResult(defaultValue);
 
+    // String and number flags are use cases, which only Feature Management defines: the
+    // ENABLE_* provider holds the seven problem-pattern booleans and nothing else. Without
+    // Feature Management they return their default without asking OpenFeature, which would
+    // otherwise report a missing flag on every request.
     public Task<string> GetStringValue(
         string flagKey,
         string defaultValue,

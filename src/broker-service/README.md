@@ -81,7 +81,8 @@ limited. See [Order Limit](../../docs/use-cases/order-limit.md).
 `GET /v1/feature-flags/events` is a server-sent event stream: each Feature Management
 change sends a `flags-changed` event with `{"flags":[...]}` (the changed flag keys, or an
 empty list when the provider doesn't say). The Instruments page uses it to reload its
-signals. Each connection ends after 5 minutes or when the service shuts down (the browser
+signals and [search settings](../../docs/use-cases/instrument-search.md).
+Each connection ends after 5 minutes or when the service shuts down (the browser
 reconnects), with a heartbeat every 15 seconds. Every connection starts with a
 `flags-connected` event, and every event's ID is the configuration version; when the
 browser reconnects with an older `Last-Event-ID`, the new connection starts with a

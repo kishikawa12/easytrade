@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace EasyTrade.BrokerService.Entities.Instruments.Controllers;
 
-public sealed record InstrumentSearchSettings(bool Enabled, int MinChars, int DelayMs);
+public sealed record InstrumentSearchSettings(bool Enabled, int MinChars, int DelayMs, bool Async);
 
 [ApiController]
 [Route("v1/instrument/search-settings")]
@@ -17,6 +17,7 @@ public class InstrumentSearchSettingsController(
 {
     private const int DefaultMinChars = 1;
     private const int DefaultDelayMs = 300;
+    private const bool DefaultAsync = true;
 
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
@@ -30,7 +31,7 @@ public class InstrumentSearchSettingsController(
         );
         if (!enabled)
         {
-            return new(false, DefaultMinChars, DefaultDelayMs);
+            return new(false, DefaultMinChars, DefaultDelayMs, DefaultAsync);
         }
 
         var minChars = await GetValidNumber(
@@ -45,7 +46,12 @@ public class InstrumentSearchSettingsController(
             targetingKey,
             min: 0
         );
-        return new(true, minChars, delayMs);
+        var asyncSearch = await flags.GetBooleanValue(
+            Constants.InstrumentSearchAsync,
+            DefaultAsync,
+            targetingKey
+        );
+        return new(true, minChars, delayMs, asyncSearch);
     }
 
     private async Task<int> GetValidNumber(

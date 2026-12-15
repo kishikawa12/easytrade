@@ -1,3 +1,4 @@
+using System.Text.Json;
 using EasyTrade.BrokerService.Entities.Instruments.Controllers;
 using EasyTrade.BrokerService.Test.Fakes;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -17,7 +18,7 @@ public class InstrumentSearchSettingsTests
 
         var settings = await controller.GetSettings();
 
-        Assert.Equal(new InstrumentSearchSettings(false, 1, 300), settings);
+        Assert.Equal(new InstrumentSearchSettings(false, 1, 300, true), settings);
     }
 
     [Fact]
@@ -41,18 +42,44 @@ public class InstrumentSearchSettingsTests
 
         var settings = await controller.GetSettings(accountId);
 
-        Assert.Equal(new InstrumentSearchSettings(true, 3, 0), settings);
+        Assert.Equal(new InstrumentSearchSettings(true, 3, 0, true), settings);
     }
 
     [Fact]
-    public async Task GetSettings_NoNumericFlags_ReturnsEnabledDefaults()
+    public async Task GetSettings_AsyncDisabledForAccount_ReturnsBlockingMode()
     {
-        var flags = new FakePluginManager { BooleanValue = (_, _) => true };
+        var accountId = Guid.NewGuid();
+        var flags = new FakePluginManager
+        {
+            BooleanValue = (flagKey, target) => (flagKey, target) switch
+            {
+                ("config-instruments-filter", _) => true,
+                ("instruments-async", var key) when key == accountId.ToString() => false,
+                _ => null,
+            },
+        };
+
+        var settings = await BuildController(flags).GetSettings(accountId);
+
+        Assert.False(
+            JsonSerializer.SerializeToElement(settings, JsonSerializerOptions.Web)
+                .GetProperty("async")
+                .GetBoolean()
+        );
+    }
+
+    [Fact]
+    public async Task GetSettings_NoOptionalFlags_ReturnsEnabledDefaults()
+    {
+        var flags = new FakePluginManager
+        {
+            BooleanValue = (key, _) => key == "config-instruments-filter" ? true : null,
+        };
         var controller = BuildController(flags);
 
         var settings = await controller.GetSettings();
 
-        Assert.Equal(new InstrumentSearchSettings(true, 1, 300), settings);
+        Assert.Equal(new InstrumentSearchSettings(true, 1, 300, true), settings);
     }
 
     [Theory]
@@ -72,7 +99,7 @@ public class InstrumentSearchSettingsTests
 
         var settings = await controller.GetSettings();
 
-        Assert.Equal(new InstrumentSearchSettings(true, 1, 300), settings);
+        Assert.Equal(new InstrumentSearchSettings(true, 1, 300, true), settings);
     }
 
     [Fact]
@@ -87,7 +114,7 @@ public class InstrumentSearchSettingsTests
 
         var settings = await controller.GetSettings();
 
-        Assert.Equal(new InstrumentSearchSettings(true, 1, 0), settings);
+        Assert.Equal(new InstrumentSearchSettings(true, 1, 0, true), settings);
     }
 
     private static InstrumentSearchSettingsController BuildController(FakePluginManager flags) =>

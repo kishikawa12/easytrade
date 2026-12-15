@@ -4,6 +4,7 @@ export type InstrumentSearchSettings = {
     enabled: boolean
     minChars: number
     delayMs: number
+    async?: boolean
 }
 
 export function getInstrumentSearchSettings(accountId: string) {
