@@ -17,6 +17,9 @@ GET {{baseUrl}}/v1/instrument?accountId={{accountId}}
 ### Trading signals for account (empty while the trading_signals flag is off)
 GET {{baseUrl}}/v1/instrument/signals?accountId={{accountId}}
 
+### Effective instrument search settings for account
+GET {{baseUrl}}/v1/instrument/search-settings?accountId={{accountId}}
+
 ### Feature Management flag changes (server-sent events; a single flags-unsupported event without Feature Management)
 GET {{baseUrl}}/v1/feature-flags/events
 Accept: text/event-stream
