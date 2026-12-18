@@ -9,6 +9,11 @@ for its language. The provider fetches the flag configuration for one SDK key an
 evaluates flags inside the service, so turning a flag on or off needs no restart or
 redeploy.
 
+broker-service is the exception: it ships without a provider so you can show how
+little code it takes. See
+[Add Feature Management to broker-service in three lines](add-to-broker-service.md).
+Until you add those lines, broker-service's flags always use their code defaults.
+
 Without an SDK key, EasyTrade still runs normally, and you can still turn problem
 patterns on at deploy time with environment variables. See
 [Without Feature Management](#without-feature-management).
@@ -80,7 +85,7 @@ a proxy:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DT_FM_CONFIG_ORIGIN` | Dynatrace CDN | Where flag configuration is fetched from |
+| `DT_FM_CONFIG_ORIGIN` | Dynatrace CDN (`compose.dev.yaml`: `https://cdn.hard.us.fm.dynatracelabs.com`) | Where flag configuration is fetched from |
 | `DT_FM_METRICS_ORIGIN` | Dynatrace | Where flag evaluation metrics are sent |
 
 ## How quickly changes apply
@@ -106,9 +111,12 @@ value means redeploying. Every variable defaults to `false`. Only `true` and `fa
 | `credit_card_memory_leak` | `ENABLE_CREDIT_CARD_MEMORY_LEAK` | `global.featureFlags.creditCardMemoryLeak` |
 | `credit_card_validation` | `ENABLE_CREDIT_CARD_VALIDATION` | `global.featureFlags.creditCardValidation` |
 
-Every flag-reading service reads all seven variables, and the compose files and Helm
-chart pass all of them to all four services. Set a flag once and every service that
-uses it sees the same value.
+background-service, credit-card-order-service and offer-service read all seven
+variables, and the compose files and Helm chart pass all of them to all four services.
+broker-service ignores them: its flags (`db_not_responding`, `credit_card_validation`,
+and its part of `high_cpu_usage`) only change through Feature Management, once you
+[add it](add-to-broker-service.md). `ENABLE_HIGH_CPU_USAGE` still drives
+background-service's part of HighCpuUsage.
 
 The use-case flags have no environment variable: without Feature Management they stay
 off.

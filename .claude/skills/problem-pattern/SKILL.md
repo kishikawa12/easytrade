@@ -17,7 +17,10 @@ to change flags, so you ask the user to toggle them in the Feature Management ap
 Deployments without an SDK key (`DT_FM_SDK_KEY` unset) set each flag at deploy time
 from its `ENABLE_*` variable instead (`ENABLE_` plus the flag key in upper case; Helm:
 `global.featureFlags.*`). There, enabling or disabling a pattern means redeploying with
-the variable changed, e.g. `ENABLE_HIGH_CPU_USAGE=true make start`.
+the variable changed, e.g. `ENABLE_HIGH_CPU_USAGE=true make start`. broker-service is the
+exception: it ships without a flag provider and ignores `ENABLE_*`, so its patterns
+(`db_not_responding`, `credit_card_validation`, its part of `high_cpu_usage`) need
+Feature Management added first; see `docs/feature-management/add-to-broker-service.md`.
 
 ## Step 1 — Find the flag key
 
