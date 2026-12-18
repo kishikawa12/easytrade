@@ -81,22 +81,35 @@ uses without requiring a live Feature Management connection.
 
 ## 3. Run it
 
-1. In the Feature Management app, create the flags from
+1. If the local stack isn't running yet, run `make start` from the repository root.
+2. In the Feature Management app, create the flags from
    [Feature Management setup](index.md#1-create-the-flags), then create a server-side SDK key.
-2. Export the key and rebuild broker-service:
+3. After making the code changes, export the key and rebuild **only** broker-service from
+   the same checkout:
 
    ```bash
-   export DT_FM_SDK_KEY='<your SDK key>'       # the configuration origin is preset
-   make start                                   # first time
-   make redeploy services=broker-service        # stack already running
+   export DT_FM_SDK_KEY='<your SDK key>'  # the configuration origin is preset
+   docker compose -f compose.dev.yaml up -d --no-deps --build --force-recreate broker-service
    ```
+
+   Keep `--no-deps`: `make redeploy services=broker-service` also recreates dependencies,
+   including the local database, which clears its price history and can change account IDs.
 
    On Kubernetes, build and push a broker-service image with the change, then pass the
    key as described in [Give the key to EasyTrade](index.md#3-give-the-key-to-easytrade).
-3. Change an enabled problem-pattern flag in the Feature Management app. broker-service
-   picks it up within about 10 seconds. After the optional Trading Signals change below,
-   set `trading_signals` to `v2` to show the Buy/Hold/Sell badges on the Instruments
-   page without a reload.
+4. Change a broker problem-pattern flag in Feature Management to see the broker
+   pick it up. If you made the optional Trading Signals change, set `trading_signals`
+   to `v2` for the account you're signed in as and open **Instruments** at
+   `http://localhost`. The Buy/Hold/Sell badges update when the flag changes, without
+   another rebuild.
+
+If badges are missing, check the broker log for `Get trading signals (v2)`. If the
+broker sees `v2` but returns an empty list, each instrument needs at least 26 price
+candles before it can show a badge. On a fresh database, wait for `Backfill finished`
+in the `background-service` log, then reopen **Instruments**. The broker may still
+serve cached prices for up to a minute after backfill. If the database was recreated
+while you were signed in, sign out and back in to get the current account ID and
+update any flag targeting rule that uses the old ID.
 
 ## Where the flags are used
 
