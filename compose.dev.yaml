@@ -5,8 +5,11 @@ x-service: &default-service
 # Dynatrace Feature Management controls the flags and ENABLE_* is ignored.
 # Without it, each ENABLE_* sets its problem pattern once at startup, e.g.
 # `ENABLE_HIGH_CPU_USAGE=true make start`.
+# DT_FM_CONFIG_ORIGIN points the provider at the environment that holds the demo's flags;
+# export it to override.
 x-feature-flags: &feature-flags
   DT_FM_SDK_KEY: ${DT_FM_SDK_KEY:-}
+  DT_FM_CONFIG_ORIGIN: ${DT_FM_CONFIG_ORIGIN:-https://cdn.hard.us.fm.dynatracelabs.com}
   ENABLE_DB_NOT_RESPONDING: ${ENABLE_DB_NOT_RESPONDING:-false}
   ENABLE_ERGO_AGGREGATOR_SLOWDOWN: ${ENABLE_ERGO_AGGREGATOR_SLOWDOWN:-false}
   ENABLE_FACTORY_CRISIS: ${ENABLE_FACTORY_CRISIS:-false}

@@ -85,7 +85,7 @@ a proxy:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DT_FM_CONFIG_ORIGIN` | Dynatrace CDN | Where flag configuration is fetched from |
+| `DT_FM_CONFIG_ORIGIN` | Dynatrace CDN (`compose.dev.yaml`: `https://cdn.hard.us.fm.dynatracelabs.com`) | Where flag configuration is fetched from |
 | `DT_FM_METRICS_ORIGIN` | Dynatrace | Where flag evaluation metrics are sent |
 
 ## How quickly changes apply

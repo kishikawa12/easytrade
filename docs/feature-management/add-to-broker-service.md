@@ -35,11 +35,17 @@ using Dynatrace.OpenFeature;
 Then add this line under `// Add Dynatrace Feature Management here.`:
 
 ```csharp
-if (config["DT_FM_SDK_KEY"] is { Length: > 0 } sdkKey) return new DynatraceProvider(sdkKey);
+if (config["DT_FM_SDK_KEY"] is { Length: > 0 } sdkKey) return new DynatraceProvider(sdkKey, new() { ConfigOrigin = config["DT_FM_CONFIG_ORIGIN"] });
 ```
 
 With an SDK key, broker-service gets its flags from Feature Management and picks up
 changes without a restart. Without one, it keeps the code defaults, exactly as before.
+
+`DT_FM_CONFIG_ORIGIN` tells the provider where to fetch flag configuration.
+`compose.dev.yaml` already sets it to `https://cdn.hard.us.fm.dynatracelabs.com`, the
+environment that holds the demo's flags, so there is nothing to configure. Without the
+origin, the provider looks for the flags in the production environment, finds none, and
+every flag keeps its default.
 
 ## Bonus: release Trading Signals with one line
 
@@ -80,7 +86,7 @@ uses without requiring a live Feature Management connection.
 2. Export the key and rebuild broker-service:
 
    ```bash
-   export DT_FM_SDK_KEY='<your SDK key>'
+   export DT_FM_SDK_KEY='<your SDK key>'       # the configuration origin is preset
    make start                                   # first time
    make redeploy services=broker-service        # stack already running
    ```
@@ -91,9 +97,6 @@ uses without requiring a live Feature Management connection.
    picks it up within about 10 seconds. After the optional Trading Signals change below,
    set `trading_signals` to `v2` to show the Buy/Hold/Sell badges on the Instruments
    page without a reload.
-
-If your environment needs a custom configuration origin, pass it as an option:
-`new DynatraceProvider(sdkKey, new() { ConfigOrigin = config["DT_FM_CONFIG_ORIGIN"] })`.
 
 ## Where the flags are used
 
