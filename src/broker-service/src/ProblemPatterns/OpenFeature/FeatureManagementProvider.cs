@@ -21,4 +21,5 @@ public static class FeatureManagementProvider
             .CreateLogger(typeof(FeatureManagementProvider))
             .LogInformation("No feature flag provider configured; flags use their code defaults");
         return null;
+    }
 }
